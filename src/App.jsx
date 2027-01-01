@@ -1610,7 +1610,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                     disabled={isSubmitting}
                     className="group flex items-center justify-center gap-2 rounded-full bg-[#1F5D4E] px-6 py-4 font-bold text-[#F7F3EB] transition hover:-translate-y-0.5 hover:bg-[#174F42] disabled:opacity-70 disabled:hover:translate-y-0"
                   >
-                    {isSubmitting ? "Joining..." : "Join Early Access"}
+                    {isSubmitting ? "Joining..." : "Get Early Access"}
 
                     {!isSubmitting && (
                       <ArrowRight
