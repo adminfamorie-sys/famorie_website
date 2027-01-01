@@ -1250,16 +1250,16 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
             <div className="mt-14 grid gap-5 md:grid-cols-3">
               {[
                 {
-                  title: "Your Data, Your Control",
-                  text: "Your family's information stays in your hands.",
+                  title: "What we store",
+                  text: "We store the information you choose to share with Famorie, including family details, uploaded documents, tasks and calendar events.",
                 },
                 {
-                  title: "Privacy by Design",
-                  text: "We value and prioritize privacy from the start.",
+                  title: "Your control",
+                  text: "Your family should always have control over its information. We aim to make accessing, managing and deleting your data straightforward.",
                 },
                 {
-                  title: "Clear & Transparent",
-                  text: "We’ll be upfront about what we collect and why.",
+                  title: "AI and your data",
+                  text: "Your family's information helps power Famorie's AI. We ensure it is handled responsibly and never used to train AI models without your permission.",
                 },
               ].map((item) => (
                 <div
