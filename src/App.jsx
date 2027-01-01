@@ -69,7 +69,7 @@ const features = [
     title: "Shared Family Calendar",
     headline: "Everyone remains informed.",
     description:
-      "Your family gets a shared view of individual calendars to summarize effortlessly.",
+      "See everyone's schedule in one calendar.",
   },
   {
     icon: ClipboardCheck,
@@ -1105,8 +1105,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
               </div>
 
               <p className="max-w-xl leading-7 text-[#6D7E78] lg:max-w-sm">
-                Famorie is taking the information coming at you and turning it into
-                a clearer picture of what matters.
+                Famorie brings everything your family needs to remember into one organised space.
               </p>
 
             </div>
@@ -1172,7 +1171,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
               </p>
 
               <h2 className="famorie-heading mt-4 text-[27px] font-bold tracking-[-0.055em] text-[#F7F3EB] sm:text-5xl">
-                Let Famorie do the thinking.
+                Less remembering. More living.
               </h2>
             </div>
 
@@ -1303,7 +1302,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                 </p>
 
                 <h2 className="famorie-heading mt-5 max-w-3xl text-4xl font-bold tracking-[-0.055em] text-[#F7F3EB] sm:text-5xl lg:text-6xl">
-                  Stop juggling apps.
+                  Everything your family needs, in one place.
                 </h2>
               </div>
 
@@ -1562,7 +1561,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
               </p>
 
               <span className="shrink-0 text-sm font-bold text-[#9BC9A5]">
-                One family. One shared brain.
+                One family. One shared space.
               </span>
 
             </div>
