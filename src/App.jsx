@@ -1582,7 +1582,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
               Famorie is coming
             </p>
 
-            <h2 className="famorie-heading mt-5 text-4xl font-bold tracking-[-0.055em] text-[#2F3A45] sm:text-6xl">
+            <h2 className="famorie-heading mt-5 text-4xl font-bold tracking-[-0.055em] text-[#2F3A45] sm:text-6xl sm:whitespace-nowrap">
               Your family has enough to remember.
             </h2>
 
