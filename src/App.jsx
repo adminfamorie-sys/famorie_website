@@ -129,6 +129,15 @@ function App() {
   const [submitted, setSubmitted] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedEmail, setSubmittedEmail] = useState("");
+  const [surveyAnswers, setSurveyAnswers] = useState({
+    challenges: [],
+    household: "",
+    currentTools: [],
+    earlyVersion: "",
+  });
+  const [surveySubmitting, setSurveySubmitting] = useState(false);
+  const [surveySubmitted, setSurveySubmitted] = useState(false);
   // Add this near your other useState calls (around line 118)
   const [activeSection, setActiveSection] = useState("top");
 
@@ -213,6 +222,7 @@ function App() {
   }
 
   setSubmitted(true);
+  setSubmittedEmail(email.trim());
   setShowModal(true);
   setEmail("");
 } else {
@@ -222,6 +232,46 @@ function App() {
       console.error('Error:', error);
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const toggleSurveyChoice = (field, choice, maxSelections = Infinity) => {
+    setSurveyAnswers((current) => {
+      const selected = current[field];
+      if (selected.includes(choice)) {
+        return { ...current, [field]: selected.filter((item) => item !== choice) };
+      }
+      if (selected.length >= maxSelections) return current;
+      return { ...current, [field]: [...selected, choice] };
+    });
+  };
+
+  const handleSurveySubmit = async (event) => {
+    event.preventDefault();
+    if (
+      surveySubmitting ||
+      surveyAnswers.challenges.length === 0 ||
+      !surveyAnswers.household ||
+      surveyAnswers.currentTools.length === 0
+    ) return;
+
+    setSurveySubmitting(true);
+    try {
+      const response = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: submittedEmail, answers: surveyAnswers }),
+      });
+
+      if (response.ok) {
+        setSurveySubmitted(true);
+      } else {
+        console.error("Failed to save Famorie questionnaire responses");
+      }
+    } catch (error) {
+      console.error("Error saving Famorie questionnaire responses:", error);
+    } finally {
+      setSurveySubmitting(false);
     }
   };
 
@@ -1798,51 +1848,189 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
       </footer>
 
       {showModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#2F3A45]/40 p-4 backdrop-blur-sm transition-opacity">
-          <div className="relative w-full max-w-md scale-100 transform overflow-hidden rounded-[2rem] bg-white p-8 shadow-2xl transition-all">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#2F3A45]/50 p-4 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="famorie-survey-title"
+            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] bg-[#F7F3EB] p-6 shadow-2xl sm:p-9"
+          >
             <button
+              type="button"
               onClick={() => setShowModal(false)}
-              className="absolute right-6 top-6 rounded-full p-2 text-[#6D7E78] transition-colors hover:bg-[#F7F3EB] hover:text-[#2F3A45]"
+              aria-label="Close questionnaire"
+              className="absolute right-5 top-5 rounded-full p-2 text-[#6D7E78] transition-colors hover:bg-white hover:text-[#2F3A45]"
             >
               <X size={20} />
             </button>
 
-            <div className="flex flex-col items-center text-center">
-              <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#EAF2EB] text-[#1F5D4E]">
-                <svg
-                  className="h-10 w-10 animate-[scale-in_0.5s_ease-out]"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
+            {surveySubmitted ? (
+              <div className="flex flex-col items-center px-2 py-10 text-center">
+                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#EAF2EB] text-3xl">
+                  🎉
+                </div>
+                <h3 className="famorie-heading text-3xl font-bold tracking-[-0.04em] text-[#2F3A45]">
+                  Thanks for helping us build Famorie!
+                </h3>
+                <p className="mt-3 max-w-md leading-7 text-[#6D7E78]">
+                  Your answers will help us make family life a little easier.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="mt-8 rounded-full bg-[#1F5D4E] px-8 py-3.5 font-bold text-white transition hover:bg-[#174F42]"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={3}
-                    d="M5 13l4 4L19 7"
-                    className="animate-[dash_0.8s_ease-out_forwards]"
-                    strokeDasharray="24"
-                    strokeDashoffset="24"
-                  />
-                </svg>
+                  Done
+                </button>
               </div>
+            ) : (
+              <>
+                <div className="mb-7 pr-8">
+                  <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#1F5D4E]">
+                    Famorie Early Access
+                  </p>
+                  <h3 id="famorie-survey-title" className="famorie-heading mt-3 text-3xl font-bold tracking-[-0.05em] text-[#2F3A45] sm:text-4xl">
+                    You're on the list! 🎉
+                  </h3>
+                  <p className="mt-3 text-base leading-7 text-[#6D7E78]">
+                    Answer 3 quick questions to help us build Famorie for you.
+                  </p>
+                </div>
 
-              <h3 className="famorie-heading text-2xl font-bold text-[#2F3A45]">
-                Thank you for signing up!
-              </h3>
+                <form onSubmit={handleSurveySubmit} className="space-y-7">
+                  <fieldset>
+                    <legend className="famorie-heading text-lg font-bold text-[#2F3A45]">
+                      1. What's hardest to keep track of at home?
+                    </legend>
+                    <p className="mb-3 mt-1 text-sm text-[#7A8D87]">Select up to 2.</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {[
+                        "School emails and activities",
+                        "Appointments and schedules",
+                        "Groceries and household chores",
+                        "Bills and important documents",
+                        "Who's doing what in the family",
+                      ].map((choice) => {
+                        const checked = surveyAnswers.challenges.includes(choice);
+                        return (
+                          <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleSurveyChoice("challenges", choice, 2)}
+                              className="h-4 w-4 accent-[#1F5D4E]"
+                            />
+                            <span className="text-sm font-semibold">{choice}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-2 text-xs text-[#7A8D87]">{surveyAnswers.challenges.length}/2 selected</p>
+                  </fieldset>
 
-              <p className="mt-3 text-[#6D7E78]">
-                You're on the list. Our team will contact you within 24 hours.
-              </p>
+                  <fieldset>
+                    <legend className="famorie-heading text-lg font-bold text-[#2F3A45]">
+                      2. Who's in your household?
+                    </legend>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      {[
+                        "Couple, no kids",
+                        "Parents with young kids (0–5)",
+                        "Parents with school-age kids (6–12)",
+                        "Parents with teenagers (13–18)",
+                        "Other",
+                      ].map((choice) => {
+                        const checked = surveyAnswers.household === choice;
+                        return (
+                          <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
+                            <input
+                              type="radio"
+                              name="household"
+                              value={choice}
+                              checked={checked}
+                              onChange={() => setSurveyAnswers((current) => ({ ...current, household: choice }))}
+                              className="h-4 w-4 accent-[#1F5D4E]"
+                            />
+                            <span className="text-sm font-semibold">{choice}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
 
-              <button
-                onClick={() => setShowModal(false)}
-                className="mt-8 w-full rounded-full bg-[#1F5D4E] py-4 font-bold text-white transition hover:bg-[#174F42]"
-              >
-                Got it
-              </button>
-            </div>
+                  <fieldset>
+                    <legend className="famorie-heading text-lg font-bold text-[#2F3A45]">
+                      3. How do you currently keep everyone organised?
+                    </legend>
+                    <p className="mb-3 mt-1 text-sm text-[#7A8D87]">Select all that apply.</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {[
+                        "WhatsApp or family group chats",
+                        "Shared calendars",
+                        "Notes or to-do list apps",
+                        "Paper notes or a fridge board",
+                        "Mostly keep everything in my head",
+                      ].map((choice) => {
+                        const checked = surveyAnswers.currentTools.includes(choice);
+                        return (
+                          <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleSurveyChoice("currentTools", choice)}
+                              className="h-4 w-4 accent-[#1F5D4E]"
+                            />
+                            <span className="text-sm font-semibold">{choice}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+
+                  <fieldset>
+                    <legend className="famorie-heading text-lg font-bold text-[#2F3A45]">
+                      4. Would you be interested in trying an early version of Famorie and sharing your feedback?
+                    </legend>
+                    <p className="mb-3 mt-1 text-sm text-[#7A8D87]">Optional.</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {["Yes, I'd love to!", "Maybe later"].map((choice) => {
+                        const checked = surveyAnswers.earlyVersion === choice;
+                        return (
+                          <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
+                            <input
+                              type="radio"
+                              name="earlyVersion"
+                              value={choice}
+                              checked={checked}
+                              onChange={() => setSurveyAnswers((current) => ({ ...current, earlyVersion: choice }))}
+                              className="h-4 w-4 accent-[#1F5D4E]"
+                            />
+                            <span className="text-sm font-semibold">{choice}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+
+                  <div className="flex flex-col-reverse gap-3 border-t border-[#DCE5DF] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setShowModal(false)}
+                      className="rounded-full px-5 py-3 text-sm font-bold text-[#6D7E78] transition hover:bg-white"
+                    >
+                      Skip for now
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={surveySubmitting || surveyAnswers.challenges.length === 0 || !surveyAnswers.household || surveyAnswers.currentTools.length === 0}
+                      className="rounded-full bg-[#1F5D4E] px-7 py-3.5 font-bold text-white transition hover:bg-[#174F42] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {surveySubmitting ? "Saving..." : "Submit answers"}
+                    </button>
+                  </div>
+                </form>
+              </>
+            )}
           </div>
         </div>
       )}
