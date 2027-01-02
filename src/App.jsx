@@ -139,6 +139,7 @@ function App() {
   const [surveyStep, setSurveyStep] = useState(1);
   const [surveySubmitting, setSurveySubmitting] = useState(false);
   const [surveySubmitted, setSurveySubmitted] = useState(false);
+  const [alreadyOnList, setAlreadyOnList] = useState(false);
   const [surveyLinkCopied, setSurveyLinkCopied] = useState(false);
   // Add this near your other useState calls (around line 118)
   const [activeSection, setActiveSection] = useState("top");
@@ -218,16 +219,24 @@ function App() {
         body: JSON.stringify({ email: email.trim() }),
       });
 
-      if (response.ok) {
-  if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
-    window.gtag('event', 'waitlist_signup');
-  }
+      const result = await response.json().catch(() => ({}));
 
-  setSubmitted(true);
-  setSubmittedEmail(email.trim());
-  setShowModal(true);
-  setEmail("");
-} else {
+      if (response.ok) {
+        if (result.alreadyRegistered) {
+          setAlreadyOnList(true);
+          setShowModal(true);
+          setEmail("");
+        } else {
+          if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
+            window.gtag('event', 'waitlist_signup');
+          }
+          setAlreadyOnList(false);
+          setSubmitted(true);
+          setSubmittedEmail(email.trim());
+          setShowModal(true);
+          setEmail("");
+        }
+      } else {
         console.error('Failed to join waitlist');
       }
     } catch (error) {
@@ -1857,10 +1866,29 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
             aria-labelledby="famorie-survey-title"
             className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] bg-[#F7F3EB] p-6 shadow-2xl sm:p-9"
           >
-            {surveySubmitted ? (
+            {alreadyOnList ? (
               <div className="flex flex-col items-center px-2 py-10 text-center">
-                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#EAF2EB] text-3xl">
-                  🎉
+                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#EAF2EB] text-[#1F5D4E]">
+                  <Check size={26} strokeWidth={3.5} />
+                </div>
+                <h3 className="famorie-heading text-3xl font-bold tracking-[-0.04em] text-[#2F3A45]">
+                  You're already on the list!
+                </h3>
+                <p className="mt-3 max-w-md leading-7 text-[#526A63]">
+                  We'll email you when early access opens.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="mt-8 rounded-full bg-[#1F5D4E] px-8 py-3.5 font-bold text-white transition hover:bg-[#174F42]"
+                >
+                  Done
+                </button>
+              </div>
+            ) : surveySubmitted ? (
+              <div className="flex flex-col items-center px-2 py-10 text-center">
+                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#EAF2EB] text-[#1F5D4E]">
+                  <Check size={26} strokeWidth={3.5} />
                 </div>
                 <h3 className="famorie-heading text-3xl font-bold tracking-[-0.04em] text-[#2F3A45]">
                   Thanks for helping us build Famorie!
