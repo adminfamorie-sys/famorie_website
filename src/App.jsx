@@ -132,10 +132,11 @@ function App() {
   const [submittedEmail, setSubmittedEmail] = useState("");
   const [surveyAnswers, setSurveyAnswers] = useState({
     challenges: [],
-    household: "",
+    kidsAge: [],
     currentTools: [],
     earlyVersion: "",
   });
+  const [surveyStep, setSurveyStep] = useState(1);
   const [surveySubmitting, setSurveySubmitting] = useState(false);
   const [surveySubmitted, setSurveySubmitted] = useState(false);
   // Add this near your other useState calls (around line 118)
@@ -251,7 +252,7 @@ function App() {
     if (
       surveySubmitting ||
       surveyAnswers.challenges.length === 0 ||
-      !surveyAnswers.household ||
+      surveyAnswers.kidsAge.length === 0 ||
       surveyAnswers.currentTools.length === 0
     ) return;
 
@@ -1859,7 +1860,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
               type="button"
               onClick={() => setShowModal(false)}
               aria-label="Close questionnaire"
-              className="absolute right-5 top-5 rounded-full p-2 text-[#6D7E78] transition-colors hover:bg-white hover:text-[#2F3A45]"
+              className="fixed right-5 top-5 z-[110] rounded-full bg-white/95 p-3 text-[#6D7E78] shadow-md transition-colors hover:bg-[#EAF2EB] hover:text-[#2F3A45]"
             >
               <X size={20} />
             </button>
@@ -1885,7 +1886,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
               </div>
             ) : (
               <>
-                <div className="mb-7 pr-8">
+                <div className="mb-7 pr-12">
                   <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#1F5D4E]">
                     Famorie Early Access
                   </p>
@@ -1893,139 +1894,165 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                     You're on the list! 🎉
                   </h3>
                   <p className="mt-3 text-base leading-7 text-[#6D7E78]">
-                    Answer 3 quick questions to help us build Famorie for you.
+                    Answer a few quick questions to help us build Famorie for you.
                   </p>
+                  <div className="mt-6 flex items-center justify-between text-sm font-semibold text-[#1F5D4E]">
+                    <span>{surveyStep} of 3</span>
+                    <span>{Math.round((surveyStep / 3) * 100)}%</span>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#DCE5DF]">
+                    <div
+                      className="h-full rounded-full bg-[#1F5D4E] transition-all duration-300"
+                      style={{ width: `${(surveyStep / 3) * 100}%` }}
+                    />
+                  </div>
                 </div>
 
                 <form onSubmit={handleSurveySubmit} className="space-y-7">
-                  <fieldset>
-                    <legend className="famorie-heading text-lg font-bold text-[#2F3A45]">
-                      1. What's hardest to keep track of at home?
-                    </legend>
-                    <p className="mb-3 mt-1 text-sm text-[#7A8D87]">Select up to 2.</p>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {[
-                        "School emails and activities",
-                        "Appointments and schedules",
-                        "Groceries and household chores",
-                        "Bills and important documents",
-                        "Who's doing what in the family",
-                      ].map((choice) => {
-                        const checked = surveyAnswers.challenges.includes(choice);
-                        return (
-                          <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleSurveyChoice("challenges", choice, 2)}
-                              className="h-4 w-4 accent-[#1F5D4E]"
-                            />
-                            <span className="text-sm font-semibold">{choice}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                    <p className="mt-2 text-xs text-[#7A8D87]">{surveyAnswers.challenges.length}/2 selected</p>
-                  </fieldset>
+                  {surveyStep === 1 && (
+                    <fieldset>
+                      <legend className="famorie-heading text-xl font-bold text-[#2F3A45]">
+                        1. What's hardest to keep track of at home?
+                      </legend>
+                      <p className="mb-4 mt-1 text-sm text-[#7A8D87]">Select up to 2.</p>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {[
+                          "School emails and activities",
+                          "Appointments and schedules",
+                          "Groceries and household chores",
+                          "Bills and important documents",
+                          "Who's doing what in the family",
+                        ].map((choice) => {
+                          const checked = surveyAnswers.challenges.includes(choice);
+                          return (
+                            <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleSurveyChoice("challenges", choice, 2)}
+                                className="h-4 w-4 accent-[#1F5D4E]"
+                              />
+                              <span className="text-sm font-semibold">{choice}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <p className="mt-3 text-xs text-[#7A8D87]">{surveyAnswers.challenges.length}/2 selected</p>
+                    </fieldset>
+                  )}
 
-                  <fieldset>
-                    <legend className="famorie-heading text-lg font-bold text-[#2F3A45]">
-                      2. Who's in your household?
-                    </legend>
-                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      {[
-                        "Couple, no kids",
-                        "Parents with young kids (0–5)",
-                        "Parents with school-age kids (6–12)",
-                        "Parents with teenagers (13–18)",
-                        "Other",
-                      ].map((choice) => {
-                        const checked = surveyAnswers.household === choice;
-                        return (
-                          <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
-                            <input
-                              type="radio"
-                              name="household"
-                              value={choice}
-                              checked={checked}
-                              onChange={() => setSurveyAnswers((current) => ({ ...current, household: choice }))}
-                              className="h-4 w-4 accent-[#1F5D4E]"
-                            />
-                            <span className="text-sm font-semibold">{choice}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
+                  {surveyStep === 2 && (
+                    <fieldset>
+                      <legend className="famorie-heading text-xl font-bold text-[#2F3A45]">
+                        2. How old are your kids?
+                      </legend>
+                      <p className="mb-4 mt-1 text-sm text-[#7A8D87]">Select all that apply.</p>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {[
+                          "No kids",
+                          "Expecting",
+                          "0–5 years",
+                          "6–12 years",
+                          "13–18 years",
+                          "19+ years",
+                        ].map((choice) => {
+                          const checked = surveyAnswers.kidsAge.includes(choice);
+                          return (
+                            <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleSurveyChoice("kidsAge", choice)}
+                                className="h-4 w-4 accent-[#1F5D4E]"
+                              />
+                              <span className="text-sm font-semibold">{choice}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                  )}
 
-                  <fieldset>
-                    <legend className="famorie-heading text-lg font-bold text-[#2F3A45]">
-                      3. How do you currently keep everyone organised?
-                    </legend>
-                    <p className="mb-3 mt-1 text-sm text-[#7A8D87]">Select all that apply.</p>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {[
-                        "WhatsApp or family group chats",
-                        "Shared calendars",
-                        "Notes or to-do list apps",
-                        "Paper notes or a fridge board",
-                        "Mostly keep everything in my head",
-                      ].map((choice) => {
-                        const checked = surveyAnswers.currentTools.includes(choice);
-                        return (
-                          <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleSurveyChoice("currentTools", choice)}
-                              className="h-4 w-4 accent-[#1F5D4E]"
-                            />
-                            <span className="text-sm font-semibold">{choice}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
+                  {surveyStep === 3 && (
+                    <>
+                      <fieldset>
+                        <legend className="famorie-heading text-xl font-bold text-[#2F3A45]">
+                          3. How do you currently keep everyone organized?
+                        </legend>
+                        <p className="mb-4 mt-1 text-sm text-[#7A8D87]">Select all that apply.</p>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {[
+                            "WhatsApp or family group chats",
+                            "Shared calendars",
+                            "Notes or to-do list apps",
+                            "Paper notes or a fridge board",
+                            "Mostly keep everything in my head",
+                          ].map((choice) => {
+                            const checked = surveyAnswers.currentTools.includes(choice);
+                            return (
+                              <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleSurveyChoice("currentTools", choice)}
+                                  className="h-4 w-4 accent-[#1F5D4E]"
+                                />
+                                <span className="text-sm font-semibold">{choice}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
 
-                  <fieldset>
-                    <legend className="famorie-heading text-lg font-bold text-[#2F3A45]">
-                      4. Would you be interested in trying an early version of Famorie and sharing your feedback?
-                    </legend>
-                    <p className="mb-3 mt-1 text-sm text-[#7A8D87]">Optional.</p>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {["Yes, I'd love to!", "Maybe later"].map((choice) => {
-                        const checked = surveyAnswers.earlyVersion === choice;
-                        return (
-                          <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
-                            <input
-                              type="radio"
-                              name="earlyVersion"
-                              value={choice}
-                              checked={checked}
-                              onChange={() => setSurveyAnswers((current) => ({ ...current, earlyVersion: choice }))}
-                              className="h-4 w-4 accent-[#1F5D4E]"
-                            />
-                            <span className="text-sm font-semibold">{choice}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
+                      <fieldset className="border-t border-[#DCE5DF] pt-6">
+                        <legend className="famorie-heading text-lg font-bold text-[#2F3A45]">
+                          Would you be interested in trying an early version of Famorie and sharing your feedback?
+                        </legend>
+                        <p className="mb-3 mt-1 text-sm text-[#7A8D87]">Optional.</p>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {["Yes, I'd love to!", "Maybe later"].map((choice) => {
+                            const checked = surveyAnswers.earlyVersion === choice;
+                            return (
+                              <label key={choice} className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition ${checked ? "border-[#1F5D4E] bg-[#EAF2EB] text-[#1F5D4E]" : "border-[#DCE5DF] bg-white text-[#526A63] hover:border-[#9BC9A5]"}`}>
+                                <input
+                                  type="radio"
+                                  name="earlyVersion"
+                                  value={choice}
+                                  checked={checked}
+                                  onChange={() => setSurveyAnswers((current) => ({ ...current, earlyVersion: choice }))}
+                                  className="h-4 w-4 accent-[#1F5D4E]"
+                                />
+                                <span className="text-sm font-semibold">{choice}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                    </>
+                  )}
 
                   <div className="flex flex-col-reverse gap-3 border-t border-[#DCE5DF] pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <button
                       type="button"
-                      onClick={() => setShowModal(false)}
+                      onClick={() => surveyStep === 1 ? setShowModal(false) : setSurveyStep((step) => step - 1)}
                       className="rounded-full px-5 py-3 text-sm font-bold text-[#6D7E78] transition hover:bg-white"
                     >
-                      Skip for now
+                      {surveyStep === 1 ? "Close" : "Back"}
                     </button>
                     <button
-                      type="submit"
-                      disabled={surveySubmitting || surveyAnswers.challenges.length === 0 || !surveyAnswers.household || surveyAnswers.currentTools.length === 0}
-                      className="rounded-full bg-[#1F5D4E] px-7 py-3.5 font-bold text-white transition hover:bg-[#174F42] disabled:cursor-not-allowed disabled:opacity-50"
+                      type={surveyStep === 3 ? "submit" : "button"}
+                      onClick={surveyStep < 3 ? () => setSurveyStep((step) => step + 1) : undefined}
+                      disabled={
+                        surveySubmitting ||
+                        (surveyStep === 1 && surveyAnswers.challenges.length === 0) ||
+                        (surveyStep === 2 && surveyAnswers.kidsAge.length === 0) ||
+                        (surveyStep === 3 && surveyAnswers.currentTools.length === 0)
+                      }
+                      className="rounded-full bg-[#1F5D4E] px-7 py-3.5 font-bold text-white transition hover:bg-[#174F42] disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      {surveySubmitting ? "Saving..." : "Submit answers"}
+                      {surveyStep === 3
+                        ? (surveySubmitting ? "Saving..." : "Submit answers")
+                        : "Continue"}
                     </button>
                   </div>
                 </form>
