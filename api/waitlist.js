@@ -87,10 +87,8 @@ export default async function handler(req, res) {
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
-    const existingEntry = await MailingList.findOne({
-      email: { $regex: new RegExp("^" + normalizedEmail.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\    const newEntry = new MailingList({ email });
-    await newEntry.save();") + "$", "i") }
-    });
+    const existingEntry = await MailingList.findOne({ email: normalizedEmail })
+      .collation({ locale: "en", strength: 2 });
 
     if (existingEntry) {
       return res.status(200).json({
