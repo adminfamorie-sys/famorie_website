@@ -16,7 +16,7 @@ const connectDB = async () => {
 const mailingListSchema = new mongoose.Schema({
   email: { type: String, required: true },
   challenges: { type: [String], default: [] },
-  household: { type: String, default: "" },
+  kidsAge: { type: [String], default: [] },
   currentTools: { type: [String], default: [] },
   earlyVersion: { type: String, default: "" },
   surveyCompletedAt: { type: Date, default: null },
@@ -63,7 +63,8 @@ export default async function handler(req, res) {
         !Array.isArray(answers.challenges) ||
         answers.challenges.length < 1 ||
         answers.challenges.length > 2 ||
-        typeof answers.household !== 'string' ||
+        !Array.isArray(answers.kidsAge) ||
+        answers.kidsAge.length < 1 ||
         !Array.isArray(answers.currentTools) ||
         answers.currentTools.length < 1
       ) {
@@ -76,7 +77,7 @@ export default async function handler(req, res) {
       }
 
       existingEntry.challenges = answers.challenges;
-      existingEntry.household = answers.household;
+      existingEntry.kidsAge = answers.kidsAge;
       existingEntry.currentTools = answers.currentTools;
       existingEntry.earlyVersion = answers.earlyVersion || '';
       existingEntry.surveyCompletedAt = new Date();
