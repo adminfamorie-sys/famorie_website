@@ -139,6 +139,7 @@ function App() {
   const [surveyStep, setSurveyStep] = useState(1);
   const [surveySubmitting, setSurveySubmitting] = useState(false);
   const [surveySubmitted, setSurveySubmitted] = useState(false);
+  const [surveyLinkCopied, setSurveyLinkCopied] = useState(false);
   // Add this near your other useState calls (around line 118)
   const [activeSection, setActiveSection] = useState("top");
 
@@ -1155,7 +1156,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                 </h2>
               </div>
 
-              <p className="max-w-xl leading-7 text-[#6D7E78] lg:max-w-sm">
+              <p className="max-w-xl leading-7 text-[#526A63] lg:max-w-sm">
                 Famorie brings everything your family needs to remember into one organised space.
               </p>
 
@@ -1292,7 +1293,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                 </h2>
               </div>
 
-              <p className="max-w-md leading-7 text-[#6D7E78] lg:justify-self-end">
+              <p className="max-w-md leading-7 text-[#526A63] lg:justify-self-end">
                 The information that helps Famorie serve your family is personal. We’ll treat it that way.
               </p>
             </div>
@@ -1324,7 +1325,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                     {item.title}
                   </h3>
 
-                  <p className="mt-3 leading-7 text-[#6D7E78]">
+                  <p className="mt-3 leading-7 text-[#526A63]">
                     {item.text}
                   </p>
                 </div>
@@ -1375,7 +1376,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                         WHAT YOU NEED
                       </th>
 
-                      <th className="w-[32%] border-l border-[#DCE5DF] px-6 py-7 text-center text-base font-bold leading-6 text-[#6D7E78] sm:px-8 sm:py-8">
+                      <th className="w-[32%] border-l border-[#DCE5DF] px-6 py-7 text-center text-base font-bold leading-6 text-[#526A63] sm:px-8 sm:py-8">
                         WhatsApp + Calendar + Google Drive
                       </th>
 
@@ -1546,7 +1547,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
               {/* Table Column Headers */}
               <div className="grid grid-cols-[1fr_1.35fr] border-b border-[#DCE5DF] bg-[#EDE7DC]">
                 <div className="border-r border-[#DCE5DF] px-3.5 py-3.5 text-center">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#6D7E78]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#526A63]">
                     WhatsApp + Calendar + Drive
                   </p>
                 </div>
@@ -1637,7 +1638,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
               Your family has enough to remember.
             </h2>
 
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-[#6D7E78]">
+            <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-[#526A63]">
               Let Famorie remember the rest.
             </p>
 
@@ -1686,7 +1687,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                   You're on the list.
                 </h3>
 
-                <p className="mt-2 text-[#6D7E78]">
+                <p className="mt-2 text-[#526A63]">
                   We'll keep you posted as Famorie gets closer.
                 </p>
               </div>
@@ -1856,15 +1857,6 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
             aria-labelledby="famorie-survey-title"
             className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] bg-[#F7F3EB] p-6 shadow-2xl sm:p-9"
           >
-            <button
-              type="button"
-              onClick={() => setShowModal(false)}
-              aria-label="Close questionnaire"
-              className="fixed right-5 top-5 z-[110] rounded-full bg-white/95 p-3 text-[#6D7E78] shadow-md transition-colors hover:bg-[#EAF2EB] hover:text-[#2F3A45]"
-            >
-              <X size={20} />
-            </button>
-
             {surveySubmitted ? (
               <div className="flex flex-col items-center px-2 py-10 text-center">
                 <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#EAF2EB] text-3xl">
@@ -1873,16 +1865,32 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                 <h3 className="famorie-heading text-3xl font-bold tracking-[-0.04em] text-[#2F3A45]">
                   Thanks for helping us build Famorie!
                 </h3>
-                <p className="mt-3 max-w-md leading-7 text-[#6D7E78]">
-                  Your answers will help us make family life a little easier.
+                <p className="mt-3 max-w-md leading-7 text-[#526A63]">
+                  We'll email you when early access opens.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="mt-8 rounded-full bg-[#1F5D4E] px-8 py-3.5 font-bold text-white transition hover:bg-[#174F42]"
-                >
-                  Done
-                </button>
+                <div className="mt-8 flex w-full max-w-xs flex-col items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowModal(false)}
+                    className="w-full rounded-full bg-[#1F5D4E] px-8 py-3.5 font-bold text-white transition hover:bg-[#174F42]"
+                  >
+                    Done
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(window.location.href);
+                        setSurveyLinkCopied(true);
+                      } catch (error) {
+                        console.error("Could not copy Famorie link:", error);
+                      }
+                    }}
+                    className="rounded-full px-5 py-2 text-sm font-bold text-[#1F5D4E] transition hover:bg-[#EAF2EB]"
+                  >
+                    {surveyLinkCopied ? "Link copied!" : "Copy link to invite another parent"}
+                  </button>
+                </div>
               </div>
             ) : (
               <>
@@ -1893,7 +1901,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                   <h3 id="famorie-survey-title" className="famorie-heading mt-3 text-3xl font-bold tracking-[-0.05em] text-[#2F3A45] sm:text-4xl">
                     You're on the list! 🎉
                   </h3>
-                  <p className="mt-3 text-base leading-7 text-[#6D7E78]">
+                  <p className="mt-3 text-base leading-7 text-[#526A63]">
                     Answer a few quick questions to help us build Famorie for you.
                   </p>
                   <div className="mt-6 flex items-center justify-between text-sm font-semibold text-[#1F5D4E]">
@@ -2035,7 +2043,7 @@ if (window.__famorieAnalyticsConsent && typeof window.gtag === 'function') {
                     <button
                       type="button"
                       onClick={() => surveyStep === 1 ? setShowModal(false) : setSurveyStep((step) => step - 1)}
-                      className="rounded-full px-5 py-3 text-sm font-bold text-[#6D7E78] transition hover:bg-white"
+                      className="rounded-full px-5 py-3 text-sm font-bold text-[#526A63] transition hover:bg-white"
                     >
                       {surveyStep === 1 ? "Close" : "Back"}
                     </button>
