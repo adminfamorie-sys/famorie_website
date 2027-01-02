@@ -15,6 +15,11 @@ const connectDB = async () => {
 // Define Schema
 const mailingListSchema = new mongoose.Schema({
   email: { type: String, required: true },
+  challenges: { type: [String], default: [] },
+  household: { type: String, default: "" },
+  currentTools: { type: [String], default: [] },
+  earlyVersion: { type: String, default: "" },
+  surveyCompletedAt: { type: Date, default: null },
   joinedAt: { type: Date, default: Date.now }
 });
 
@@ -45,15 +50,44 @@ export default async function handler(req, res) {
     await connectDB();
     
     // In Vercel, req.body is already parsed if it's JSON
-    const { email } = req.body;
-    
+    const { email, answers } = req.body || {};
+
     if (!email) {
       return res.status(400).json({ error: 'Email is required' });
     }
 
+    // The questionnaire is submitted after the email has already joined the list.
+    // Update the existing waitlist record instead of creating a duplicate.
+    if (answers) {
+      if (
+        !Array.isArray(answers.challenges) ||
+        answers.challenges.length < 1 ||
+        answers.challenges.length > 2 ||
+        typeof answers.household !== 'string' ||
+        !Array.isArray(answers.currentTools) ||
+        answers.currentTools.length < 1
+      ) {
+        return res.status(400).json({ error: 'Please complete the required questionnaire questions' });
+      }
+
+      const existingEntry = await MailingList.findOne({ email }).sort({ joinedAt: -1 });
+      if (!existingEntry) {
+        return res.status(404).json({ error: 'Waitlist signup not found for this email' });
+      }
+
+      existingEntry.challenges = answers.challenges;
+      existingEntry.household = answers.household;
+      existingEntry.currentTools = answers.currentTools;
+      existingEntry.earlyVersion = answers.earlyVersion || '';
+      existingEntry.surveyCompletedAt = new Date();
+      await existingEntry.save();
+
+      return res.status(200).json({ message: 'Questionnaire responses saved successfully' });
+    }
+
     const newEntry = new MailingList({ email });
     await newEntry.save();
-    
+
     return res.status(201).json({ message: 'Successfully joined the waitlist' });
   } catch (error) {
     console.error('Error in waitlist function:', error);
