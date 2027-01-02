@@ -86,7 +86,20 @@ export default async function handler(req, res) {
       return res.status(200).json({ message: 'Questionnaire responses saved successfully' });
     }
 
-    const newEntry = new MailingList({ email });
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const existingEntry = await MailingList.findOne({
+      email: { $regex: new RegExp("^" + normalizedEmail.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\    const newEntry = new MailingList({ email });
+    await newEntry.save();") + "$", "i") }
+    });
+
+    if (existingEntry) {
+      return res.status(200).json({
+        message: "You're already on the list",
+        alreadyRegistered: true
+      });
+    }
+
+    const newEntry = new MailingList({ email: normalizedEmail });
     await newEntry.save();
 
     return res.status(201).json({ message: 'Successfully joined the waitlist' });
